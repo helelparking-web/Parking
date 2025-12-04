@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>מחשבון זמן חנייה</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#121212;
+    color:white;
+    text-align:center;
+}
+header{
+    background:#1f1f1f;
+    padding:15px;
+    font-size:22px;
+    position:relative;
+}
+.settings{
+    position:absolute;
+    left:10px;
+    top:10px;
+    cursor:pointer;
+    font-size:20px;
+}
+.container{
+    padding:20px;
+}
+input{
+    width:90%;
+    padding:10px;
+    font-size:18px;
+    margin:10px 0;
+    border-radius:8px;
+    border:none;
+}
+button{
+    width:90%;
+    padding:12px;
+    font-size:20px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:#00c853;
+    color:black;
+}
+.result{
+    margin-top:20px;
+    font-size:20px;
+}
+footer{
+    position:fixed;
+    bottom:10px;
+    width:100%;
+    font-size:12px;
+    color:#aaa;
+}
+#settingsPanel{
+    display:none;
+    background:#222;
+    padding:15px;
+    border-radius:10px;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="settings" onclick="openSettings()">⚙️</div>
+    מחשבון זמן חנייה
+</header>
+
+<div class="container">
+
+    <input type="time" id="entryTime">
+    <button onclick="calculate()">חשב</button>
+
+    <div class="result" id="output"></div>
+
+    <div id="settingsPanel">
+        <h3>הגדרות</h3>
+        <input type="number" id="pricePerMinute" placeholder="מחיר לדקה">
+        <input type="number" id="dailyMax" placeholder="מחיר חנייה יומית">
+        <button onclick="saveSettings()">שמור</button>
+    </div>
+
+</div>
+
+<footer>
+    כל הזכויות שמורות לליאב עזרן
+</footer>
+
+<script>
+let pricePerMinute = 0.5;
+let dailyMax = 150;
+
+function calculate(){
+    const entry = document.getElementById("entryTime").value;
+    if(!entry){
+        alert("נא להזין שעת כניסה");
+        return;
+    }
+
+    const now = new Date();
+    const [h,m] = entry.split(":");
+    const entryDate = new Date();
+    entryDate.setHours(h);
+    entryDate.setMinutes(m);
+
+    let diffMs = now - entryDate;
+    if(diffMs < 0) diffMs += 24*60*60*1000;
+
+    let minutes = Math.floor(diffMs / 60000);
+    let hours = (minutes / 60).toFixed(2);
+
+    let price = minutes * pricePerMinute;
+    if(price > dailyMax){
+        price = dailyMax;
+    }
+
+    document.getElementById("output").innerHTML = `
+    זמן חנייה: ${minutes} דקות<br>
+    שעות: ${hours}<br>
+    לתשלום: ₪${price}
+    `;
+}
+
+function openSettings(){
+    let pass = prompt("הזן סיסמה:");
+    if(pass === "0000"){
+        document.getElementById("settingsPanel").style.display = "block";
+    } else {
+        alert("סיסמה שגויה");
+    }
+}
+
+function saveSettings(){
+    pricePerMinute = parseFloat(document.getElementById("pricePerMinute").value);
+    dailyMax = parseFloat(document.getElementById("dailyMax").value);
+    alert("ההגדרות נשמרו");
+}
+</script>
+
+</body>
+</html>
